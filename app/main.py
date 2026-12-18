@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS clicks (
     clicked_at TEXT NOT NULL,
     referrer TEXT,
     ua_family TEXT NOT NULL,
-    ip_hash TEXT NOT NULL
+    ip_hash TEXT NOT NULL,
+    country TEXT
 );
 CREATE INDEX IF NOT EXISTS clicks_code ON clicks(code);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -57,6 +58,21 @@ def ua_family(ua: str | None) -> str:
         if needle in u:
             return name
     return "Other"
+
+
+COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
+# Codes proxies/CDNs use for "unknown", Tor or anonymous traffic.
+NOT_COUNTRIES = {"XX", "T1", "A1", "A2", "O1", "ZZ"}
+
+
+def parse_country(value: str | None) -> str | None:
+    """ISO 3166-1 alpha-2 code from a proxy header, or None if missing/invalid."""
+    if not value:
+        return None
+    v = value.strip().upper()
+    if not COUNTRY_RE.match(v) or v in NOT_COUNTRIES:
+        return None
+    return v
 
 
 def validate_target(url: str) -> str:
@@ -89,7 +105,13 @@ class LinkIn(BaseModel):
 
 
 def create_app(db_path: str | None = None, admin_token: str | None = None,
-               rate_limit: int | None = None, rate_window: float | None = None) -> FastAPI:
+               rate_limit: int | None = None, rate_window: float | None = None,
+               country_header: str | None = None) -> FastAPI:
+    # Header carrying the visitor's country, set by the reverse proxy / CDN
+    # (Cloudflare: CF-IPCountry; nginx GeoIP2: any header you configure).
+    # Empty string disables country recording.
+    if country_header is None:
+        country_header = os.environ.get("COUNTRY_HEADER", "CF-IPCountry")
     # Redirect rate limit per IP hash: at most `rate_limit` requests per
     # `rate_window` seconds (0 disables). In-memory, per process.
     if rate_limit is None:
@@ -130,6 +152,10 @@ def create_app(db_path: str | None = None, admin_token: str | None = None,
 
     with closing(connect()) as c, c:
         c.executescript(SCHEMA)
+        # Databases created before click analytics lack the country column.
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(clicks)")}
+        if "country" not in cols:
+            c.execute("ALTER TABLE clicks ADD COLUMN country TEXT")
         # Persistent random secret; the daily salt is derived from it, so
         # IP hashes can't be reversed by brute force without the DB secret.
         c.execute("INSERT OR IGNORE INTO meta VALUES ('salt_secret', ?)",
@@ -219,6 +245,9 @@ def create_app(db_path: str | None = None, admin_token: str | None = None,
                 "SELECT COALESCE(NULLIF(referrer,''),'(direct)') AS r, COUNT(*) AS n "
                 "FROM clicks WHERE code=? GROUP BY r ORDER BY n DESC, r LIMIT 10",
                 (code,)).fetchall()
+            countries = c.execute(
+                "SELECT COALESCE(country,'(unknown)') AS k, COUNT(*) AS n FROM clicks "
+                "WHERE code=? GROUP BY k ORDER BY n DESC, k", (code,)).fetchall()
             ua = c.execute(
                 "SELECT ua_family AS f, COUNT(*) AS n FROM clicks WHERE code=? "
                 "GROUP BY f ORDER BY n DESC, f", (code,)).fetchall()
@@ -229,6 +258,7 @@ def create_app(db_path: str | None = None, admin_token: str | None = None,
                  "clicks": per_day.get((start + timedelta(days=i)).isoformat(), 0)}
                 for i in range(days)],
             "top_referrers": [{"referrer": r["r"], "clicks": r["n"]} for r in refs],
+            "countries": [{"country": r["k"], "clicks": r["n"]} for r in countries],
             "browsers": [{"family": r["f"], "clicks": r["n"]} for r in ua],
         }
 
@@ -260,10 +290,11 @@ def create_app(db_path: str | None = None, admin_token: str | None = None,
             if r is None:
                 raise HTTPException(404, "not found")
             c.execute(
-                "INSERT INTO clicks (code, clicked_at, referrer, ua_family, ip_hash) "
-                "VALUES (?,?,?,?,?)",
+                "INSERT INTO clicks (code, clicked_at, referrer, ua_family, ip_hash, country) "
+                "VALUES (?,?,?,?,?,?)",
                 (code, now.isoformat(), request.headers.get("referer"),
-                 ua_family(request.headers.get("user-agent")), h),
+                 ua_family(request.headers.get("user-agent")), h,
+                 parse_country(request.headers.get(country_header)) if country_header else None),
             )
         return RedirectResponse(r["target"], status_code=302)
 
