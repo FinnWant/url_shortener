@@ -57,6 +57,15 @@ location / {
 }
 ```
 
+## Visitor country
+
+Clicks record the visitor's country from a header your proxy/CDN sets
+(`CF-IPCountry` by default, which Cloudflare adds). Behind plain nginx, either
+add a GeoIP2 module and set a header, e.g. `proxy_set_header X-Country $geoip2_country;`
+with `COUNTRY_HEADER=X-Country` in `/etc/link-shortener.env`, or leave it and
+countries show as `(unknown)`. The proxy should always overwrite this header so
+visitors can't fake it. The database gets the new column automatically on start.
+
 ## Backup
 
 The data is a single SQLite file: `sudo sqlite3 /var/lib/link-shortener/links.db ".backup /tmp/links.bak"`.
