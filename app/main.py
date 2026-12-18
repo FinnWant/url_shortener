@@ -18,7 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 STATIC_DIR = Path(__file__).parent / "static"
-RESERVED_CODES = {"api", "admin", "static", "health"}
+RESERVED_CODES = {"api", "admin", "dashboard", "static", "health"}
 CODE_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
@@ -237,6 +237,10 @@ def create_app(db_path: str | None = None, admin_token: str | None = None,
     @app.get("/admin", include_in_schema=False)
     def admin_page():
         return FileResponse(STATIC_DIR / "admin.html")
+
+    @app.get("/dashboard", include_in_schema=False)
+    def dashboard_page():
+        return FileResponse(STATIC_DIR / "dashboard.html")
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
