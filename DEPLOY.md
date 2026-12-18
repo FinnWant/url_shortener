@@ -57,6 +57,21 @@ location / {
 }
 ```
 
+## Visitor country
+
+Each click records the visitor's country from a request header set by your
+proxy/CDN: `CF-IPCountry` by default (Cloudflare sets it), or the header named
+in `COUNTRY_HEADER` (set `COUNTRY_HEADER=` empty to turn it off). The app does
+no IP lookup itself; without the header, clicks show as `(unknown)`. Only
+2-letter codes are kept. With nginx + the GeoIP2 module, for example:
+
+```nginx
+proxy_set_header CF-IPCountry $geoip2_data_country_code;
+```
+
+The proxy must always set (or clear) this header: if it passes a client's own
+header through, visitors can claim any country.
+
 ## Backup
 
 The data is a single SQLite file: `sudo sqlite3 /var/lib/link-shortener/links.db ".backup /tmp/links.bak"`.
