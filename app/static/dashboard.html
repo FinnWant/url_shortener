@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Link dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/admin.css">
+<link rel="stylesheet" href="/static/dashboard.css"></head>
+<body>
+<h1>Link dashboard</h1>
+<form id="login" hidden>
+  <label>Admin token <input type="password" id="token" autocomplete="off" required></label>
+  <button>Sign in</button>
+</form>
+<div id="app" hidden>
+  <div class="toolbar">
+    <label>Range
+      <select id="range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </label>
+    <button id="refresh" type="button">Refresh</button>
+    <a href="/admin">Manage links</a>
+    <button id="logout" type="button">Sign out</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="num" id="t-links">–</div><div class="lbl">Links</div></div>
+    <div class="tile"><div class="num" id="t-range">–</div><div class="lbl" id="t-range-lbl">Clicks in range</div></div>
+    <div class="tile"><div class="num" id="t-total">–</div><div class="lbl">Clicks all time</div></div>
+  </div>
+  <p id="empty" hidden>No links yet. Create one on the <a href="/admin">admin page</a>.</p>
+  <div id="cards"></div>
+</div>
+<p id="msg" role="alert"></p>
+<script src="/static/chart.js"></script>
+<script src="/static/dashboard.js"></script>
+</body></html>

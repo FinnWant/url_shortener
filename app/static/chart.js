@@ -1,6 +1,7 @@
-// Minimal dependency-free SVG bar chart. barChart(el, [{label, value}, ...])
-function barChart(el, data) {
-  const NS = "http://www.w3.org/2000/svg", W = 720, H = 200, L = 30, B = 20, T = 8;
+// Minimal dependency-free SVG bar chart.
+// barChart(el, [{label, value}, ...], {height}) — height defaults to 200.
+function barChart(el, data, opts = {}) {
+  const NS = "http://www.w3.org/2000/svg", W = 720, H = opts.height || 200, L = 30, B = 20, T = 8;
   const max = Math.max(1, ...data.map(d => d.value));
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);

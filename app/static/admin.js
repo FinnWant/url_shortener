@@ -53,7 +53,8 @@ async function stats(code) {
     if (!items.length) { const li = document.createElement("li"); li.textContent = "No clicks yet"; ul.appendChild(li); }
     for (const i of items) { const li = document.createElement("li"); li.textContent = `${i[key]} — ${i.clicks}`; ul.appendChild(li); }
   };
-  fill("refs", s.top_referrers, "referrer"); fill("browsers", s.browsers, "family");
+  fill("refs", s.top_referrers, "referrer"); fill("countries", s.countries, "country");
+  fill("browsers", s.browsers, "family");
 }
 
 $("login").onsubmit = e => { e.preventDefault(); sessionStorage.setItem(KEY, $("token").value); $("token").value = ""; show(); };

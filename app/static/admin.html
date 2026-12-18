@@ -9,7 +9,7 @@
   <button>Sign in</button>
 </form>
 <div id="app" hidden>
-  <p><button id="logout" type="button">Sign out</button></p>
+  <p><a href="/dashboard">Dashboard</a> <button id="logout" type="button">Sign out</button></p>
   <form id="create">
     <input id="target" type="url" placeholder="https://example.com/long" required size="40">
     <input id="code" placeholder="custom code (optional)" pattern="[A-Za-z0-9_\-]{1,32}">
@@ -20,6 +20,7 @@
     <h2>Stats for <span id="stats-code"></span></h2>
     <h3>Clicks per day (last 30 days)</h3><div id="chart"></div>
     <div class="cols"><div><h3>Top referrers</h3><ul id="refs"></ul></div>
+    <div><h3>Countries</h3><ul id="countries"></ul></div>
     <div><h3>Browsers</h3><ul id="browsers"></ul></div></div>
   </section>
 </div>
