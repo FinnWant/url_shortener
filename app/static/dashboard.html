@@ -1,4 +1,30 @@
 <!doctype html>
-<!-- Placeholder; the dashboard task replaces this file. -->
-<html lang="en"><head><meta charset="utf-8"><title>Dashboard</title></head>
-<body><h1>Link dashboard</h1></body></html>
+<html lang="en"><head><meta charset="utf-8"><title>Link dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/admin.css">
+<link rel="stylesheet" href="/static/dashboard.css"></head>
+<body>
+<h1>Link dashboard</h1>
+<p><a href="/admin">Admin</a></p>
+<form id="login" hidden>
+  <label>Admin token <input type="password" id="token" autocomplete="off" required></label>
+  <button>Sign in</button>
+</form>
+<div id="app" hidden>
+  <p>
+    <label>Range
+      <select id="range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </label>
+    <button id="logout" type="button">Sign out</button>
+  </p>
+  <p id="empty" hidden>No links yet.</p>
+  <div id="links"></div>
+</div>
+<p id="msg" role="alert"></p>
+<script src="/static/chart.js"></script>
+<script src="/static/dashboard.js"></script>
+</body></html>
